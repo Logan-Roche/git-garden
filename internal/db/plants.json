@@ -1,0 +1,227 @@
+[
+  {
+    "name": "Tomato",
+    "family": "Solanaceae",
+    "family_label": "nightshade family"
+  },
+  {
+    "name": "Pepper",
+    "family": "Solanaceae",
+    "family_label": "nightshade family"
+  },
+  {
+    "name": "Eggplant",
+    "family": "Solanaceae",
+    "family_label": "nightshade family"
+  },
+  {
+    "name": "Potato",
+    "family": "Solanaceae",
+    "family_label": "nightshade family"
+  },
+  {
+    "name": "Tomatillo",
+    "family": "Solanaceae",
+    "family_label": "nightshade family"
+  },
+  {
+    "name": "Broccoli",
+    "family": "Brassicaceae",
+    "family_label": "cabbage family"
+  },
+  {
+    "name": "Cabbage",
+    "family": "Brassicaceae",
+    "family_label": "cabbage family"
+  },
+  {
+    "name": "Kale",
+    "family": "Brassicaceae",
+    "family_label": "cabbage family"
+  },
+  {
+    "name": "Cauliflower",
+    "family": "Brassicaceae",
+    "family_label": "cabbage family"
+  },
+  {
+    "name": "Brussels sprouts",
+    "family": "Brassicaceae",
+    "family_label": "cabbage family"
+  },
+  {
+    "name": "Radish",
+    "family": "Brassicaceae",
+    "family_label": "cabbage family"
+  },
+  {
+    "name": "Turnip",
+    "family": "Brassicaceae",
+    "family_label": "cabbage family"
+  },
+  {
+    "name": "Arugula",
+    "family": "Brassicaceae",
+    "family_label": "cabbage family"
+  },
+  {
+    "name": "Bok choy",
+    "family": "Brassicaceae",
+    "family_label": "cabbage family"
+  },
+  {
+    "name": "Kohlrabi",
+    "family": "Brassicaceae",
+    "family_label": "cabbage family"
+  },
+  {
+    "name": "Bush bean",
+    "family": "Fabaceae",
+    "family_label": "bean family"
+  },
+  {
+    "name": "Pole bean",
+    "family": "Fabaceae",
+    "family_label": "bean family"
+  },
+  {
+    "name": "Pea",
+    "family": "Fabaceae",
+    "family_label": "bean family"
+  },
+  {
+    "name": "Fava bean",
+    "family": "Fabaceae",
+    "family_label": "bean family"
+  },
+  {
+    "name": "Cucumber",
+    "family": "Cucurbitaceae",
+    "family_label": "squash family"
+  },
+  {
+    "name": "Zucchini",
+    "family": "Cucurbitaceae",
+    "family_label": "squash family"
+  },
+  {
+    "name": "Winter squash",
+    "family": "Cucurbitaceae",
+    "family_label": "squash family"
+  },
+  {
+    "name": "Pumpkin",
+    "family": "Cucurbitaceae",
+    "family_label": "squash family"
+  },
+  {
+    "name": "Melon",
+    "family": "Cucurbitaceae",
+    "family_label": "squash family"
+  },
+  {
+    "name": "Watermelon",
+    "family": "Cucurbitaceae",
+    "family_label": "squash family"
+  },
+  {
+    "name": "Onion",
+    "family": "Amaryllidaceae",
+    "family_label": "onion family"
+  },
+  {
+    "name": "Garlic",
+    "family": "Amaryllidaceae",
+    "family_label": "onion family"
+  },
+  {
+    "name": "Leek",
+    "family": "Amaryllidaceae",
+    "family_label": "onion family"
+  },
+  {
+    "name": "Shallot",
+    "family": "Amaryllidaceae",
+    "family_label": "onion family"
+  },
+  {
+    "name": "Chives",
+    "family": "Amaryllidaceae",
+    "family_label": "onion family"
+  },
+  {
+    "name": "Carrot",
+    "family": "Apiaceae",
+    "family_label": "carrot family"
+  },
+  {
+    "name": "Parsnip",
+    "family": "Apiaceae",
+    "family_label": "carrot family"
+  },
+  {
+    "name": "Celery",
+    "family": "Apiaceae",
+    "family_label": "carrot family"
+  },
+  {
+    "name": "Dill",
+    "family": "Apiaceae",
+    "family_label": "carrot family"
+  },
+  {
+    "name": "Parsley",
+    "family": "Apiaceae",
+    "family_label": "carrot family"
+  },
+  {
+    "name": "Cilantro",
+    "family": "Apiaceae",
+    "family_label": "carrot family"
+  },
+  {
+    "name": "Fennel",
+    "family": "Apiaceae",
+    "family_label": "carrot family"
+  },
+  {
+    "name": "Beet",
+    "family": "Amaranthaceae",
+    "family_label": "beet family"
+  },
+  {
+    "name": "Spinach",
+    "family": "Amaranthaceae",
+    "family_label": "beet family"
+  },
+  {
+    "name": "Swiss chard",
+    "family": "Amaranthaceae",
+    "family_label": "beet family"
+  },
+  {
+    "name": "Lettuce",
+    "family": "Asteraceae",
+    "family_label": "lettuce family"
+  },
+  {
+    "name": "Endive",
+    "family": "Asteraceae",
+    "family_label": "lettuce family"
+  },
+  {
+    "name": "Artichoke",
+    "family": "Asteraceae",
+    "family_label": "lettuce family"
+  },
+  {
+    "name": "Sweet corn",
+    "family": "Poaceae",
+    "family_label": "grass family"
+  },
+  {
+    "name": "Basil",
+    "family": "Lamiaceae",
+    "family_label": "mint family"
+  }
+]
