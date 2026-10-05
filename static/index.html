@@ -27,6 +27,17 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <dialog id="rotation-dialog" aria-labelledby="rotation-title">
+    <form method="dialog">
+      <h2 id="rotation-title"></h2>
+      <p id="rotation-message"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="primary" autofocus>Pick something else</button>
+        <button value="plant" class="quiet" id="rotation-plant"></button>
+      </div>
+    </form>
+  </dialog>
+
   <script type="module" src="main.js"></script>
 </body>
 </html>
