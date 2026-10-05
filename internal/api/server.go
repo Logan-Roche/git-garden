@@ -28,6 +28,10 @@ func New(db *sql.DB) *Server {
 func (s *Server) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/health", s.wrap(s.health))
 	mux.HandleFunc("GET /api/plants", s.wrap(s.listPlants))
+
+	mux.HandleFunc("GET /api/garden", s.wrap(s.getGarden))
+	mux.HandleFunc("POST /api/beds", s.wrap(s.createBed))
+	mux.HandleFunc("PATCH /api/beds/{id}", s.wrap(s.updateBed))
 }
 
 // apiError is an error the user should see, with the HTTP status to send.
