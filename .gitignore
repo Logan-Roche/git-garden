@@ -1,0 +1,11 @@
+# local database
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# build output
+/git-garden
+/git-garden.exe
+
+.DS_Store
