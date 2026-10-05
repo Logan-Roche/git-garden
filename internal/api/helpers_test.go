@@ -3,6 +3,7 @@ package api
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -72,4 +73,20 @@ func (e *testEnv) newBed(payload map[string]any) Bed {
 		e.t.Fatalf("create bed: %d %s", code, raw)
 	}
 	return bed
+}
+
+// plant adds a planting through the API. removedOn may be "".
+func (e *testEnv) plant(bed Bed, name string, row, col int, plantedOn, removedOn string) (int, string, Planting) {
+	e.t.Helper()
+	id, ok := e.plants[name]
+	if !ok {
+		e.t.Fatalf("no plant named %q", name)
+	}
+	payload := map[string]any{"plant_id": id, "cell_row": row, "cell_col": col, "planted_on": plantedOn}
+	if removedOn != "" {
+		payload["removed_on"] = removedOn
+	}
+	var p Planting
+	code, raw := e.do("POST", fmt.Sprintf("/api/beds/%d/plantings", bed.ID), payload, &p)
+	return code, raw, p
 }
