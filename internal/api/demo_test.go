@@ -32,6 +32,18 @@ func TestSeedDemo(t *testing.T) {
 		t.Error("expected tomatoes in the herb box to be fine")
 	}
 
+	if got := e.plan(); len(got) != 8 {
+		t.Errorf("expected 8 sketched squares for next season, got %v", got)
+	}
+
+	// The sketch follows the rotation: tomatoes are fine in the back fence next spring.
+	var c RotationCheck
+	e.do("GET", fmt.Sprintf("/api/beds/%d/rotation-check?plant_id=%d&on=2027-04-15",
+		g.Beds[0].ID, e.plants["Tomato"]), nil, &c)
+	if !c.OK {
+		t.Errorf("expected tomatoes back in the back fence next spring to be fine: %s", c.Message)
+	}
+
 	if err := e.srv.SeedDemo(); err == nil {
 		t.Error("expected seeding a garden that already has beds to fail")
 	}

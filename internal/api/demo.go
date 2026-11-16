@@ -126,5 +126,25 @@ func (s *Server) SeedDemo() error {
 			}
 		}
 	}
+
+	// A sketch for next season that follows the rotation: tomatoes go back to
+	// the back fence after three years away, and beans follow the onions.
+	sketch := []struct {
+		bed     int
+		plant   string
+		squares []string
+	}{
+		{0, "Tomato", []string{"A1", "A2", "A3"}},
+		{1, "Bush bean", []string{"A1", "A2", "A3", "A4"}},
+		{2, "Basil", []string{"A1"}},
+	}
+	for _, s := range sketch {
+		for _, square := range s.squares {
+			path := fmt.Sprintf("/api/beds/%d/plan/%d/%d", bedIDs[s.bed], square[0]-'A', square[1]-'1')
+			if err := call("PUT", path, map[string]any{"plant_id": plantIDs[s.plant]}, nil); err != nil {
+				return fmt.Errorf("planning %s in %s: %w", s.plant, square, err)
+			}
+		}
+	}
 	return nil
 }
