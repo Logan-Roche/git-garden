@@ -68,3 +68,16 @@ WHEN OLD.removed_on IS NOT NULL
 BEGIN
     SELECT RAISE(ABORT, 'plantings are append-only: only removed_on may be set, once');
 END;
+
+-- The sketch for next season. Unlike plantings, this is a scratch pad: a
+-- square's plan can be changed or cleared freely, because nothing here has
+-- happened yet. Planting the sketch copies it into `plantings` (where it
+-- becomes permanent) and empties this table.
+CREATE TABLE IF NOT EXISTS planned_plantings (
+    id        INTEGER PRIMARY KEY,
+    bed_id    INTEGER NOT NULL REFERENCES beds(id),
+    cell_row  INTEGER NOT NULL CHECK (cell_row >= 0),
+    cell_col  INTEGER NOT NULL CHECK (cell_col >= 0),
+    plant_id  INTEGER NOT NULL REFERENCES plants(id),
+    UNIQUE (bed_id, cell_row, cell_col)
+);

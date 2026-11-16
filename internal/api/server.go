@@ -41,6 +41,12 @@ func (s *Server) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/plantings/{id}/remove", s.wrap(s.pullPlanting))
 
 	mux.HandleFunc("GET /api/beds/{id}/rotation-check", s.wrap(s.rotationCheck))
+
+	mux.HandleFunc("GET /api/plan", s.wrap(s.getPlan))
+	mux.HandleFunc("DELETE /api/plan", s.wrap(s.clearPlan))
+	mux.HandleFunc("POST /api/plan/plant", s.wrap(s.plantPlan))
+	mux.HandleFunc("PUT /api/beds/{id}/plan/{row}/{col}", s.wrap(s.setPlanSquare))
+	mux.HandleFunc("DELETE /api/beds/{id}/plan/{row}/{col}", s.wrap(s.clearPlanSquare))
 }
 
 // apiError is an error the user should see, with the HTTP status to send.

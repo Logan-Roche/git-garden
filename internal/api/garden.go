@@ -254,6 +254,14 @@ func (s *Server) updateBed(w http.ResponseWriter, r *http.Request) error {
 	); err != nil {
 		return err
 	}
+	// The sketch for next season is only a draft, so squares that no longer
+	// fit are simply dropped.
+	if _, err := s.db.Exec(
+		`DELETE FROM planned_plantings WHERE bed_id = ? AND (cell_row >= ? OR cell_col >= ?)`,
+		bed.ID, geo.h/foot, geo.w/foot,
+	); err != nil {
+		return err
+	}
 	updated, err := s.getBed(bed.ID)
 	if err != nil {
 		return err
