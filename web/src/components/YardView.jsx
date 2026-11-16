@@ -23,7 +23,7 @@ function openSpot(garden) {
   return null;
 }
 
-export default function YardView({ garden, plantings, reload, onOpenBed }) {
+export default function YardView({ garden, plantings, reload, onOpenBed, onCompare }) {
   const toast = useToast();
 
   async function addBed() {
@@ -59,6 +59,9 @@ export default function YardView({ garden, plantings, reload, onOpenBed }) {
             </li>
           ))}
         </ul>
+        <button type="button" className="quiet sidebar-action" onClick={onCompare}>
+          Compare two seasons
+        </button>
       </aside>
 
       <section className="stage">

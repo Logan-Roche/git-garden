@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import BedView from "./components/BedView.jsx";
+import CompareView from "./components/CompareView.jsx";
 import { useToast } from "./components/Toast.jsx";
 import TopBar from "./components/TopBar.jsx";
 import YardView from "./components/YardView.jsx";
@@ -14,6 +15,7 @@ export default function App() {
   const [plantings, setPlantings] = useState([]); // everything in the ground on `on`
   const [timeline, setTimeline] = useState(null); // range for the season slider
   const [bedId, setBedId] = useState(null);  // null shows the yard
+  const [comparing, setComparing] = useState(false);
   const latestLoad = useRef(0);
 
   useEffect(() => {
@@ -42,11 +44,23 @@ export default function App() {
 
   const bed = garden?.beds.find((b) => b.id === bedId);
 
+  function openBed(id) {
+    setComparing(false);
+    setBedId(id);
+  }
+
   return (
     <>
       <TopBar on={on} onChange={setOn} timeline={timeline} />
-      <main className={`layout${bed ? " with-details" : ""}`}>
-        {garden && (bed ? (
+      <main className={`layout${bed || comparing ? " with-details" : ""}`}>
+        {garden && (comparing ? (
+          <CompareView
+            garden={garden}
+            on={on}
+            onChangeOn={setOn}
+            onBack={() => setComparing(false)}
+          />
+        ) : bed ? (
           <BedView
             key={bed.id}
             bed={bed}
@@ -57,7 +71,13 @@ export default function App() {
             onBack={() => setBedId(null)}
           />
         ) : (
-          <YardView garden={garden} plantings={plantings} reload={reload} onOpenBed={setBedId} />
+          <YardView
+            garden={garden}
+            plantings={plantings}
+            reload={reload}
+            onOpenBed={openBed}
+            onCompare={() => setComparing(true)}
+          />
         ))}
       </main>
     </>

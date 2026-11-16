@@ -3,6 +3,7 @@ package api
 import (
 	"database/sql"
 	"net/http"
+	"sort"
 	"strconv"
 )
 
@@ -48,4 +49,126 @@ func (s *Server) timeline(w http.ResponseWriter, r *http.Request) error {
 		t.Seasons = append(t.Seasons, y)
 	}
 	return writeJSON(w, http.StatusOK, t)
+}
+
+// SquareChange is one square that holds something different on the two days
+// being compared. Kind is "added" (empty before), "removed" (empty after) or
+// "changed" (a different planting, even if it's the same plant again).
+type SquareChange struct {
+	BedID   int       `json:"bed_id"`
+	BedName string    `json:"bed_name"`
+	Square  string    `json:"square"`
+	CellRow int       `json:"cell_row"`
+	CellCol int       `json:"cell_col"`
+	Kind    string    `json:"kind"`
+	Before  *Planting `json:"before"`
+	After   *Planting `json:"after"`
+}
+
+type Comparison struct {
+	From    string         `json:"from"`
+	To      string         `json:"to"`
+	Before  []Planting     `json:"before"`
+	After   []Planting     `json:"after"`
+	Changes []SquareChange `json:"changes"`
+}
+
+type squareKey struct{ bed, row, col int }
+
+// GET /api/compare?from=DATE&to=DATE
+//
+// Both sides are the ordinary point-in-time query; the comparison just lines
+// them up square by square.
+func (s *Server) compare(w http.ResponseWriter, r *http.Request) error {
+	from, err := parseDate(r.URL.Query().Get("from"), "The first date")
+	if err != nil {
+		return err
+	}
+	to, err := parseDate(r.URL.Query().Get("to"), "The second date")
+	if err != nil {
+		return err
+	}
+	before, err := s.plantingsOn(from, 0)
+	if err != nil {
+		return err
+	}
+	after, err := s.plantingsOn(to, 0)
+	if err != nil {
+		return err
+	}
+	bedNames, err := s.bedNames()
+	if err != nil {
+		return err
+	}
+
+	bySquare := func(list []Planting) map[squareKey]*Planting {
+		m := make(map[squareKey]*Planting, len(list))
+		for i := range list {
+			p := &list[i]
+			m[squareKey{p.BedID, p.CellRow, p.CellCol}] = p
+		}
+		return m
+	}
+	was, now := bySquare(before), bySquare(after)
+
+	keys := make([]squareKey, 0, len(was)+len(now))
+	for k := range was {
+		keys = append(keys, k)
+	}
+	for k := range now {
+		if was[k] == nil {
+			keys = append(keys, k)
+		}
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		a, b := keys[i], keys[j]
+		if a.bed != b.bed {
+			return a.bed < b.bed
+		}
+		if a.row != b.row {
+			return a.row < b.row
+		}
+		return a.col < b.col
+	})
+
+	changes := []SquareChange{}
+	for _, k := range keys {
+		c := SquareChange{
+			BedID: k.bed, BedName: bedNames[k.bed], Square: squareLabel(k.row, k.col),
+			CellRow: k.row, CellCol: k.col, Before: was[k], After: now[k],
+		}
+		switch {
+		case c.Before == nil:
+			c.Kind = "added"
+		case c.After == nil:
+			c.Kind = "removed"
+		case c.Before.ID != c.After.ID:
+			c.Kind = "changed"
+		default:
+			continue // the same plant, still growing
+		}
+		changes = append(changes, c)
+	}
+
+	return writeJSON(w, http.StatusOK, Comparison{
+		From: from, To: to, Before: before, After: after, Changes: changes,
+	})
+}
+
+func (s *Server) bedNames() (map[int]string, error) {
+	rows, err := s.db.Query(`SELECT id, name FROM beds`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	names := map[int]string{}
+	for rows.Next() {
+		var id int
+		var name string
+		if err := rows.Scan(&id, &name); err != nil {
+			return nil, err
+		}
+		names[id] = name
+	}
+	return names, rows.Err()
 }

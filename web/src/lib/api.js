@@ -15,6 +15,7 @@ export const api = {
   plantings: (on, bedId) =>
     request("GET", `/api/plantings?on=${on}${bedId ? `&bed_id=${bedId}` : ""}`),
   timeline: () => request("GET", "/api/timeline"),
+  compare: (from, to) => request("GET", `/api/compare?from=${from}&to=${to}`),
   createBed: (body) => request("POST", "/api/beds", body),
   updateBed: (id, body) => request("PATCH", `/api/beds/${id}`, body),
   history: (bedId, row, col) =>

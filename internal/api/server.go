@@ -35,6 +35,7 @@ func (s *Server) Routes(mux *http.ServeMux) {
 
 	mux.HandleFunc("GET /api/plantings", s.wrap(s.listPlantings))
 	mux.HandleFunc("GET /api/timeline", s.wrap(s.timeline))
+	mux.HandleFunc("GET /api/compare", s.wrap(s.compare))
 	mux.HandleFunc("GET /api/beds/{id}/squares/{row}/{col}/history", s.wrap(s.squareHistory))
 	mux.HandleFunc("POST /api/beds/{id}/plantings", s.wrap(s.addPlanting))
 	mux.HandleFunc("POST /api/plantings/{id}/remove", s.wrap(s.pullPlanting))
