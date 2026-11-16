@@ -9,3 +9,7 @@
 /git-garden.exe
 
 .DS_Store
+
+# frontend
+/web/node_modules/
+/web/dist/

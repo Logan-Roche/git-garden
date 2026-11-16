@@ -33,6 +33,14 @@ body {
   flex-direction: column;
 }
 
+/* React mounts here, so it carries the same full-height column layout. */
+#root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 button, input { font: inherit; color: inherit; }
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

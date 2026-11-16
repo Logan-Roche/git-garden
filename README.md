@@ -11,12 +11,19 @@ seasons and flags a crop rotation problem before it happens.
 
 ## Run it
 
-Requires Go 1.22 or newer. No C compiler needed.
+Requires Go 1.22 or newer and Node.js 18 or newer. No C compiler needed.
 
 ```bash
+cd web && npm install && npm run build && cd ..   # build the React frontend
 go mod tidy                      # first time only: fetches the SQLite driver
 go run . -seed-demo              # example garden with three seasons of history
 ```
+
+Rebuild the frontend (`npm run build` in `web/`) after changing it, since the
+Go server embeds the built files. While working on the UI, run the Go server
+and `npm run dev` in `web/` side by side, then open the address Vite prints
+(http://localhost:5173). It reloads as you edit and forwards `/api` calls to
+the Go server.
 
 Then open http://127.0.0.1:5000. After the first run, plain `go run .` keeps
 your data. `go run . -reset -seed-demo` starts the demo over.
@@ -71,11 +78,16 @@ internal/api/garden.go        garden and beds
 internal/api/plantings.go     planting, pulling, history, point-in-time query
 internal/api/rotation.go      crop rotation check
 internal/api/demo.go          example garden
-static/                       the UI: plain JS modules and SVG, no build step
+web/                          the UI: a React app built with Vite
+web/src/App.jsx               top-level state: the date, the garden, what's planted
+web/src/components/           yard map, draggable beds, bed grid, plant palette,
+                              square history, rotation warning, toasts
+web/src/lib/                  API client and shared helpers
 ```
 
 Dependencies: the standard library (including its router) and
-`modernc.org/sqlite`, a pure-Go SQLite driver.
+`modernc.org/sqlite`, a pure-Go SQLite driver. The frontend uses React and
+draws the yard and beds as SVG.
 
 ## MVP decisions
 

@@ -14,9 +14,10 @@ import (
 	"github.com/Logan-Roche/git-garden/internal/db"
 )
 
-// The frontend is compiled into the binary, so the whole app ships as one file.
+// The React frontend is built into web/dist (`npm run build` in web/) and
+// compiled into the binary, so the whole app ships as one file.
 //
-//go:embed static
+//go:embed web/dist
 var staticFiles embed.FS
 
 func main() {
@@ -51,7 +52,7 @@ func main() {
 		log.Print("Demo garden ready. Try planting tomatoes in the side yard, then in the herb box.")
 	}
 
-	frontend, err := fs.Sub(staticFiles, "static")
+	frontend, err := fs.Sub(staticFiles, "web/dist")
 	if err != nil {
 		log.Fatal(err)
 	}
