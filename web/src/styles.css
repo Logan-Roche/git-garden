@@ -1,0 +1,308 @@
+:root {
+  --lawn: #e3e8d9;
+  --lawn-line: #d3dac6;
+  --panel: #f6f8f2;
+  --ink: #2a241d;
+  --muted: #6b6458;
+  --rule: #d9ddd0;
+  --cedar: #b07a47;
+  --cedar-deep: #7e5330;
+  --soil: #4a3a2d;
+  --soil-line: #5e4b3b;
+  --leaf: #2f6b34;
+  --leaf-deep: #224f26;
+  --warn: #8f520a;
+  --focus: #1f5fbf;
+
+  --font: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--lawn);
+  display: flex;
+  flex-direction: column;
+}
+
+/* React mounts here, so it carries the same full-height column layout. */
+#root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+button, input { font: inherit; color: inherit; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Top bar */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1.25rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--rule);
+}
+
+.wordmark {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--leaf-deep);
+}
+
+.when { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.when label { color: var(--muted); }
+.when input {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: white;
+}
+
+/* Buttons */
+
+button { cursor: pointer; border-radius: 6px; }
+
+.primary {
+  padding: 0.55rem 1rem;
+  border: 0;
+  background: var(--leaf);
+  color: white;
+  font-weight: 600;
+}
+.primary:hover { background: var(--leaf-deep); }
+
+.quiet {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--rule);
+  background: white;
+}
+.quiet:hover { border-color: var(--muted); }
+
+/* Layout */
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 0;
+}
+.layout.with-details { grid-template-columns: 260px 1fr 300px; }
+
+.sidebar, .details {
+  background: var(--panel);
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+.sidebar { border-right: 1px solid var(--rule); }
+.details { border-left: 1px solid var(--rule); }
+
+.sidebar h2, .details h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.hint { margin: 0 0 1rem; color: var(--muted); font-size: 0.92rem; }
+
+.stage {
+  position: relative;
+  padding: 1.5rem;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* Bed list */
+
+.bed-list { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; gap: 0.25rem; }
+.bed-list button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.bed-list button:hover { background: var(--lawn); }
+.bed-list .size { color: var(--muted); font-size: 0.85rem; }
+
+/* Yard */
+
+.yard {
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 9rem);
+  background: var(--lawn);
+  border-radius: var(--radius);
+  touch-action: none;
+}
+.yard .grid-line { stroke: var(--lawn-line); stroke-width: 0.4; }
+.yard .bed { cursor: grab; }
+.yard .bed.dragging { cursor: grabbing; }
+.yard .bed:focus-visible .frame { stroke: var(--focus); stroke-width: 1.5; }
+.yard .frame { fill: var(--cedar); }
+.yard .soil { fill: var(--soil); }
+.yard .bed-name { font-size: 5px; font-weight: 600; fill: var(--ink); pointer-events: none; }
+.yard .handle { fill: var(--cedar-deep); cursor: nwse-resize; }
+.yard .plant-dot { pointer-events: none; }
+
+.empty-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+/* Toast */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  max-width: min(36rem, calc(100vw - 2rem));
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: white;
+  box-shadow: 0 6px 20px rgba(42, 36, 29, 0.25);
+}
+.toast.error { background: #7d2a1c; }
+
+@media (max-width: 760px) {
+  .layout, .layout.with-details { grid-template-columns: 1fr; }
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--rule); }
+  .details { border-left: 0; border-top: 1px solid var(--rule); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Bed view */
+
+.bed-header { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.bed-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  min-width: 0;
+  max-width: 22rem;
+  field-sizing: content;
+}
+.bed-title:hover { border-color: var(--rule); }
+.bed-title:focus { background: white; border-color: var(--muted); }
+.bed-header .size { color: var(--muted); }
+
+.bed-grid {
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 12rem);
+}
+.bed-grid .frame { fill: var(--cedar); }
+.bed-grid .soil { fill: var(--soil); }
+.bed-grid .axis { font-size: 2.6px; font-weight: 600; fill: var(--muted); }
+.bed-grid .square { fill: var(--soil-line); stroke: none; }
+.bed-grid .cell { cursor: pointer; }
+.bed-grid .cell:hover .square { fill: #6d5847; }
+.bed-grid.placing .cell:not(.filled) { cursor: copy; }
+.bed-grid .cell:focus { outline: none; }
+.bed-grid .cell:focus-visible .square,
+.bed-grid .cell.selected .square { stroke: #f2e6c9; stroke-width: 0.6; }
+.bed-grid .plant-name { fill: #f3ede4; font-weight: 600; pointer-events: none; }
+
+.swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  flex: none;
+}
+
+.family { margin-top: 1rem; }
+.family h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.chip {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: white;
+  font-size: 0.9rem;
+}
+.chip:hover { border-color: var(--chip); }
+.chip[aria-pressed="true"] { background: var(--chip); border-color: var(--chip); color: white; font-weight: 600; }
+
+.now {
+  margin: 0.75rem 0 1.25rem;
+  padding: 0.9rem;
+  border-radius: var(--radius);
+  background: white;
+  border: 1px solid var(--rule);
+}
+.now-plant {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.2rem;
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+.now .hint { margin-bottom: 0.75rem; }
+
+.history-title { margin: 1rem 0 0.5rem; font-size: 0.95rem; font-weight: 600; }
+.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.history li { display: flex; gap: 0.6rem; align-items: baseline; }
+.history strong { display: block; font-weight: 600; }
+.history .dates { color: var(--muted); font-size: 0.88rem; }
+
+/* Rotation warning */
+
+dialog {
+  max-width: 30rem;
+  padding: 1.5rem;
+  border: 0;
+  border-top: 6px solid var(--warn);
+  border-radius: var(--radius);
+  color: var(--ink);
+  box-shadow: 0 18px 48px rgba(42, 36, 29, 0.3);
+}
+dialog::backdrop { background: rgba(42, 36, 29, 0.35); }
+dialog h2 { margin: 0 0 0.6rem; font-size: 1.2rem; line-height: 1.25; }
+dialog p { margin: 0 0 1.25rem; }
+.dialog-actions { display: flex; gap: 0.6rem; justify-content: flex-end; flex-wrap: wrap; }
