@@ -28,6 +28,14 @@ export function todayISO() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+// Mid-April: this year's if it's still ahead, otherwise next year's.
+export function nextSpringISO() {
+  const today = todayISO();
+  const year = Number(today.slice(0, 4));
+  const thisSpring = `${year}-04-15`;
+  return today < thisSpring ? thisSpring : `${year + 1}-04-15`;
+}
+
 export function formatDate(iso) {
   return new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, {
     month: "short", day: "numeric", year: "numeric",

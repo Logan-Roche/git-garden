@@ -10,7 +10,8 @@ const clamp = (value, lo, hi) => Math.min(Math.max(value, lo), hi);
 
 // One bed on the yard map. While it's being dragged, `preview` holds where it
 // would land; the change is only sent to the server when the pointer lets go.
-export default function BedShape({ svgRef, garden, bed, plantings, reload, onOpen }) {
+// `marks` are the dots to draw: { key, row, col, family, variant? }.
+export default function BedShape({ svgRef, garden, bed, marks, reload, onOpen }) {
   const toast = useToast();
   const drag = useRef(null);
   const [preview, setPreview] = useState(null);
@@ -19,9 +20,7 @@ export default function BedShape({ svgRef, garden, bed, plantings, reload, onOpe
   const shown = preview ?? bed;
   const { width_in: w, height_in: h } = shown;
   const labelY = shown.y_in < 8 ? h + 6 : -2.5;
-  const dots = plantings.filter(
-    (p) => p.bed_id === bed.id && p.cell_row < shown.rows && p.cell_col < shown.cols,
-  );
+  const dots = marks.filter((m) => m.row < shown.rows && m.col < shown.cols);
 
   async function save(body) {
     try {
@@ -115,14 +114,14 @@ export default function BedShape({ svgRef, garden, bed, plantings, reload, onOpe
     >
       <rect className="frame" width={w} height={h} rx={1.5} />
       <rect className="soil" x={2} y={2} width={w - 4} height={h - 4} rx={0.5} />
-      {dots.map((p) => (
+      {dots.map((m) => (
         <circle
-          key={p.id}
-          className="plant-dot"
-          cx={p.cell_col * FOOT + FOOT / 2}
-          cy={p.cell_row * FOOT + FOOT / 2}
+          key={m.key}
+          className={`plant-dot${m.variant ? ` ${m.variant}` : ""}`}
+          cx={m.col * FOOT + FOOT / 2}
+          cy={m.row * FOOT + FOOT / 2}
           r={3.4}
-          fill={familyColor(p.family)}
+          fill={familyColor(m.family)}
         />
       ))}
       <text className="bed-name" x={0} y={labelY}>{bed.name}</text>

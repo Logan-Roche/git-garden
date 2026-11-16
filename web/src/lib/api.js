@@ -23,6 +23,12 @@ export const api = {
   rotationCheck: (bedId, plantId, on) =>
     request("GET", `/api/beds/${bedId}/rotation-check?plant_id=${plantId}&on=${on}`),
   plant: (bedId, body) => request("POST", `/api/beds/${bedId}/plantings`, body),
+  plan: () => request("GET", "/api/plan"),
+  sketch: (bedId, row, col, plantId) =>
+    request("PUT", `/api/beds/${bedId}/plan/${row}/${col}`, { plant_id: plantId }),
+  unsketch: (bedId, row, col) => request("DELETE", `/api/beds/${bedId}/plan/${row}/${col}`),
+  clearPlan: () => request("DELETE", "/api/plan"),
+  plantPlan: (plantedOn) => request("POST", "/api/plan/plant", { planted_on: plantedOn }),
   pull: (plantingId, removedOn) =>
     request("POST", `/api/plantings/${plantingId}/remove`, { removed_on: removedOn }),
 };

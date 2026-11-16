@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 
 // Shown when a planting would put a plant family back in a bed too soon.
 // Answers true for "plant anyway", false for "pick something else" or Esc.
-export default function RotationDialog({ check, onAnswer }) {
+// `verb` is "Plant", or "Plan" while sketching next season.
+export default function RotationDialog({ check, verb = "Plant", onAnswer }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -25,7 +26,7 @@ export default function RotationDialog({ check, onAnswer }) {
           <p>{check.message}</p>
           <div className="dialog-actions">
             <button value="cancel" className="primary" autoFocus>Pick something else</button>
-            <button value="plant" className="quiet">Plant {check.plant} anyway</button>
+            <button value="plant" className="quiet">{verb} {check.plant} anyway</button>
           </div>
         </form>
       )}

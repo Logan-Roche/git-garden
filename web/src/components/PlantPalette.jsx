@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { capitalize, familyColor } from "../lib/garden.js";
 import Swatch from "./Swatch.jsx";
 
-export default function PlantPalette({ plants, selected, onSelect }) {
+export default function PlantPalette({ plants, selected, planning, onSelect }) {
   // Group the catalog by botanical family, keeping the catalog's order.
   const families = useMemo(() => {
     const groups = new Map();
@@ -17,9 +17,13 @@ export default function PlantPalette({ plants, selected, onSelect }) {
     <>
       <h2>Plants</h2>
       <p className="hint">
-        {selected
-          ? `Click an empty square to plant ${selected.name}. Press Esc when you're done.`
-          : "Pick a plant, then click empty squares to plant it on the date shown above."}
+        {planning
+          ? (selected
+            ? `Click squares to plan ${selected.name} for next season. Press Esc when you're done.`
+            : "Pick a plant, then click squares to sketch next season. Nothing is recorded until you plant it.")
+          : (selected
+            ? `Click an empty square to plant ${selected.name}. Press Esc when you're done.`
+            : "Pick a plant, then click empty squares to plant it on the date shown above.")}
       </p>
       {families.map(([family, group]) => (
         <section className="family" key={family}>

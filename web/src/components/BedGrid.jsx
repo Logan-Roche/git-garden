@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { familyColor, FOOT, squareLabel } from "../lib/garden.js";
 
+// `sketched` is null in the garden; while planning, it maps squares to what's
+// planned for them.
 export default function BedGrid({
-  bed, occupants, squareKey, selectedSquare, placing, onSquare, onBack, onRename,
+  bed, occupants, sketched, squareKey, selectedSquare, placing, onSquare, onBack, onRename,
 }) {
   const { width_in: w, height_in: h, rows, cols } = bed;
   const range = (n) => Array.from({ length: n }, (_, i) => i);
@@ -41,6 +43,8 @@ export default function BedGrid({
             row={r}
             col={c}
             occupant={occupants.get(squareKey(r, c))}
+            planning={sketched != null}
+            planned={sketched?.get(squareKey(r, c))}
             selected={selectedSquare?.row === r && selectedSquare?.col === c}
             onActivate={() => onSquare(r, c)}
           />
@@ -73,27 +77,41 @@ function BedName({ name, onRename }) {
   );
 }
 
-function Square({ row, col, occupant, selected, onActivate }) {
+// While planning, a sketched plant is drawn with a dashed outline and takes
+// the square's place; what's growing in unsketched squares fades back.
+function Square({ row, col, occupant, planning, planned, selected, onActivate }) {
   const label = squareLabel(row, col);
+  let description = occupant ? occupant.plant_name : "empty";
+  if (planning) {
+    description = planned
+      ? `${planned.plant_name} planned${occupant ? `, ${occupant.plant_name} growing now` : ""}`
+      : `nothing planned${occupant ? `, ${occupant.plant_name} growing now` : ""}`;
+  }
+  const filled = planning ? planned : occupant;
+
   return (
     <g
-      className={`cell${occupant ? " filled" : ""}${selected ? " selected" : ""}`}
+      className={`cell${filled ? " filled" : ""}${selected ? " selected" : ""}`}
       transform={`translate(${col * FOOT} ${row * FOOT})`}
       tabIndex={0}
       role="button"
-      aria-label={occupant ? `Square ${label}, ${occupant.plant_name}` : `Square ${label}, empty`}
+      aria-label={`Square ${label}, ${description}`}
       onClick={onActivate}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onActivate(); }
       }}
     >
       <rect className="square" x={0.5} y={0.5} width={FOOT - 1} height={FOOT - 1} rx={0.7} />
-      {occupant && <PlantMarker plant={occupant} />}
+      {planned ? (
+        <PlantMarker plant={planned} variant="planned" />
+      ) : (
+        occupant && <PlantMarker plant={occupant} variant={planning ? "faded" : undefined} />
+      )}
     </g>
   );
 }
 
-function PlantMarker({ plant }) {
+function PlantMarker({ plant, variant }) {
   // Long names ("Brussels sprouts") wrap onto two lines rather than shrink.
   const name = plant.plant_name;
   const space = name.indexOf(" ");
@@ -102,7 +120,7 @@ function PlantMarker({ plant }) {
   const fontSize = Math.min(twoLines ? 1.8 : 2.1, 19 / Math.max(...lines.map((l) => l.length)));
 
   return (
-    <>
+    <g className={`marker${variant ? ` ${variant}` : ""}`}>
       <circle
         cx={FOOT / 2}
         cy={twoLines ? 4.2 : 5}
@@ -114,6 +132,6 @@ function PlantMarker({ plant }) {
           <tspan key={i} x={FOOT / 2} y={twoLines ? 9.3 + i * 1.75 : 10.4}>{line}</tspan>
         ))}
       </text>
-    </>
+    </g>
   );
 }

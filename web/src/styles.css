@@ -384,3 +384,61 @@ dialog p { margin: 0 0 1.25rem; }
 @media (max-width: 1100px) {
   .compare-maps { grid-template-columns: 1fr; }
 }
+
+/* Planning next season */
+
+.mode-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--lawn);
+  border: 1px solid var(--rule);
+}
+.mode-switch button {
+  padding: 0.3rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+.mode-switch button[aria-pressed="true"] { background: var(--leaf); color: white; }
+.mode-switch button:not([aria-pressed="true"]):hover { color: var(--ink); }
+
+/* A dashed rule under the header is the reminder that this is only a sketch. */
+.topbar.planning { border-bottom: 2px dashed var(--leaf); }
+
+.plan-panel {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 0.5rem;
+}
+.plan-panel h3 { margin: 0; font-size: 0.95rem; font-weight: 650; }
+.plan-panel .hint { margin: 0; }
+.plan-panel label { color: var(--muted); font-size: 0.9rem; }
+.plan-panel input {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: white;
+}
+.plan-panel button:disabled { opacity: 0.6; cursor: progress; }
+
+.yard .plant-dot.planned { stroke: #f3ede4; stroke-width: 0.8; stroke-dasharray: 1.4 1; }
+.yard .plant-dot.faded { opacity: 0.3; }
+
+.bed-grid .marker.faded { opacity: 0.3; }
+.bed-grid .marker.planned circle { stroke: #f3ede4; stroke-width: 0.45; stroke-dasharray: 0.9 0.6; }
+
+.now .label {
+  margin: 0 0 0.3rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.now.planned { border: 1px dashed var(--leaf); }
+.now.compact { margin-top: 0; }
