@@ -53,9 +53,21 @@ func scanPlanting(row scanner) (Planting, error) {
 	return p, nil
 }
 
+// dbtx is satisfied by both *sql.DB and *sql.Tx, so the same code can run on
+// its own or as one step of a transaction.
+type dbtx interface {
+	Exec(query string, args ...any) (sql.Result, error)
+	Query(query string, args ...any) (*sql.Rows, error)
+	QueryRow(query string, args ...any) *sql.Row
+}
+
 // queryPlantings runs a query built on selectPlantings and reads every row.
 func (s *Server) queryPlantings(query string, args ...any) ([]Planting, error) {
-	rows, err := s.db.Query(query, args...)
+	return queryPlantingsIn(s.db, query, args...)
+}
+
+func queryPlantingsIn(q dbtx, query string, args ...any) ([]Planting, error) {
+	rows, err := q.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -191,56 +203,64 @@ func (s *Server) addPlanting(w http.ResponseWriter, r *http.Request) error {
 		return fail(http.StatusBadRequest, "A plant can't come out before it went in.")
 	}
 
+	notes, err := b.textField("notes")
+	if err != nil {
+		return err
+	}
+
+	id, err := insertPlanting(s.db, bed.ID, row, col, plant.ID, plantedOn, removedOn, notes)
+	if err != nil {
+		return err
+	}
+	created, err := s.plantingByID(id)
+	if err != nil {
+		return err
+	}
+	return writeJSON(w, http.StatusCreated, created)
+}
+
+// insertPlanting records a planting in one square, after making sure it
+// doesn't overlap anything else that square has held. removedOn and notes may
+// be "". The square and dates must already be valid. Returns the new row's id.
+func insertPlanting(q dbtx, bedID, row, col, plantID int, plantedOn, removedOn, notes string) (int, error) {
 	// A square holds one planting at a time. Check the new date range against
 	// every existing one in the square, past or future.
 	end := forever
 	if removedOn != "" {
 		end = removedOn
 	}
-	clashes, err := s.queryPlantings(
+	clashes, err := queryPlantingsIn(q,
 		selectPlantings+` WHERE p.bed_id = ? AND p.cell_row = ? AND p.cell_col = ?
 		  AND p.planted_on < ? AND (p.removed_on IS NULL OR p.removed_on > ?)
 		  ORDER BY p.planted_on
 		  LIMIT 1`,
-		bed.ID, row, col, end, plantedOn,
+		bedID, row, col, end, plantedOn,
 	)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	if len(clashes) > 0 {
 		c := clashes[0]
 		where := squareLabel(row, col)
 		if c.PlantedOn <= plantedOn {
-			return fail(http.StatusConflict,
+			return 0, fail(http.StatusConflict,
 				"Square %s already has %s on that date. Pull it first.", where, c.PlantName)
 		}
-		return fail(http.StatusConflict,
+		return 0, fail(http.StatusConflict,
 			"%s goes into square %s on %s. Add older seasons in order, pulling each plant before the next one goes in.",
 			c.PlantName, where, c.PlantedOn)
 	}
 
-	notes, err := b.textField("notes")
-	if err != nil {
-		return err
-	}
-
-	res, err := s.db.Exec(
+	res, err := q.Exec(
 		`INSERT INTO plantings (bed_id, cell_row, cell_col, plant_id, planted_on, removed_on, notes)
 		 VALUES (?, ?, ?, ?, ?, ?, ?)`,
-		bed.ID, row, col, plant.ID, plantedOn, nullIfEmpty(removedOn), nullIfEmpty(notes),
+		bedID, row, col, plantID, plantedOn, nullIfEmpty(removedOn), nullIfEmpty(notes),
 	)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	id, err := res.LastInsertId()
-	if err != nil {
-		return err
-	}
-	created, err := s.plantingByID(int(id))
-	if err != nil {
-		return err
-	}
-	return writeJSON(w, http.StatusCreated, created)
+	return int(id), err
 }
 
 // POST /api/plantings/{id}/remove
