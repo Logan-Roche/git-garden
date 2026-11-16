@@ -1,9 +1,11 @@
 import { todayISO } from "../lib/garden.js";
+import SeasonSlider from "./SeasonSlider.jsx";
 
-export default function TopBar({ on, onChange }) {
+export default function TopBar({ on, onChange, timeline }) {
   return (
     <header className="topbar">
       <p className="wordmark">Git Garden</p>
+      {timeline && <SeasonSlider timeline={timeline} on={on} onChange={onChange} />}
       <div className="when">
         <label htmlFor="on-date">Showing the garden on</label>
         <input

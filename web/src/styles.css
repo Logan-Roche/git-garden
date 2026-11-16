@@ -66,6 +66,36 @@ button, input { font: inherit; color: inherit; }
   color: var(--leaf-deep);
 }
 
+/* Season slider */
+
+.season-slider {
+  flex: 1 1 18rem;
+  max-width: 34rem;
+  padding-bottom: 1.3rem;
+  position: relative;
+}
+.season-slider input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--leaf);
+  height: 18px;
+  cursor: pointer;
+}
+.season-ticks { position: absolute; left: 0; right: 0; bottom: 0; height: 1.3rem; }
+.season-ticks button {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 0 0.3rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.3rem;
+}
+.season-ticks button:hover { color: var(--ink); }
+.season-ticks button.current { color: var(--leaf-deep); font-weight: 700; }
+
 .when { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
 .when label { color: var(--muted); }
 .when input {
